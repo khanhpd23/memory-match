@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lật Thẻ Trí Nhớ</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <h1>Lật Thẻ Trí Nhớ</h1>
+      <button id="mute-btn" class="btn-secondary" type="button" aria-pressed="false">
+        <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M2.5 6.2h2.6l3.4-2.8v9.2L5.1 9.8H2.5z" />
+          <path class="sound-wave" d="M11 5.5a3.5 3.5 0 0 1 0 5" />
+          <path class="sound-slash" d="M10.5 5.5l4 5m0-5l-4 5" hidden />
+        </svg>
+        <span id="mute-label">Âm thanh: Bật</span>
+      </button>
+    </header>
+
+    <section class="stats-bar" aria-label="Thông số ván chơi">
+      <div class="stats-live">
+        <span id="pairs">Cặp: 0 / 8</span>
+        <span id="moves">Lượt: 0 / 20</span>
+        <span id="timer">Thời gian: 60s</span>
+      </div>
+      <div class="stats-career">
+        <span id="best-score">Kỷ lục: Chưa có</span>
+        <span id="streak">Chuỗi thắng: 0</span>
+      </div>
+    </section>
+
+    <p id="hint" class="hint">Chọn thẻ bất kỳ để bắt đầu · 8 cặp trong 20 lượt &amp; 60s</p>
+
+    <main class="board" aria-label="Bàn cờ Lật Thẻ Trí Nhớ"></main>
+
+    <div class="actions">
+      <button id="start-btn" class="btn-primary" type="button">Bắt đầu</button>
+      <button id="pause-btn" class="btn-secondary" type="button" hidden>Tạm dừng</button>
+    </div>
+
+    <div id="live-region" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+  </div>
+
+  <dialog id="modal" class="modal" aria-labelledby="modal-title">
+    <h2 id="modal-title">Kết quả</h2>
+    <p id="modal-message"></p>
+    <p id="modal-meta" class="modal-meta"></p>
+    <div class="modal-actions">
+      <button id="play-again-btn" class="btn-primary" type="button">Chơi lại</button>
+      <button id="inspect-btn" class="btn-secondary" type="button">Xem bàn cờ</button>
+    </div>
+  </dialog>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
