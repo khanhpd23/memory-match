@@ -1,15 +1,15 @@
 :root {
-  --surface: #163127;
-  --border: #3d6b58;
-  --text: #f6f1e7;
-  --muted: #b8cfc2;
-  --accent: #e59a24;
-  --accent-hover: #f2ae3b;
-  --accent-ink: #161006;
-  --card-back: #7c2330;
-  --card-gold: #d4a662;
-  --card-front: #faf4e8;
-  --matched-bg: #e4f5ea;
+  --surface: rgba(11, 31, 26, 0.74);
+  --border: rgba(180, 218, 200, 0.3);
+  --text: #f7f4ec;
+  --muted: #cde0d6;
+  --accent: #c9542d;
+  --accent-hover: #b64722;
+  --accent-ink: #fffaf5;
+  --card-back: rgba(21, 50, 62, 0.92);
+  --card-gold: #d8c28e;
+  --card-front: #f7f2e7;
+  --matched-bg: rgba(228, 245, 234, 0.92);
   --matched-border: #2e8b57;
   --danger: #fda4af;
 }
@@ -38,9 +38,23 @@
   white-space: nowrap;
 }
 
+.bg-frame {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  z-index: 0;
+  pointer-events: auto;
+}
+
+.bg-frame.is-customizing {
+  z-index: 5;
+}
+
 body {
   font-family: system-ui, -apple-system, sans-serif;
-  background: radial-gradient(circle at 50% 0%, #17362a, #0b1b15 80%);
+  background-color: #0b1f1a;
   color: var(--text);
   display: flex;
   justify-content: center;
@@ -49,8 +63,49 @@ body {
 }
 
 .container {
+  position: relative;
+  z-index: 1;
   width: 100%;
   max-width: 480px;
+  pointer-events: none;
+}
+
+.container .header,
+.container .stats-bar,
+.container .board,
+.container .actions {
+  pointer-events: auto;
+}
+
+.container.is-pond-editing {
+  z-index: 10;
+}
+
+.container.is-pond-editing > * {
+  pointer-events: none;
+}
+
+.container.is-pond-editing > :not(.header),
+.container.is-pond-editing h1,
+.container.is-pond-editing #mute-btn {
+  opacity: 0.15;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-icon {
+  width: 44px;
+  padding: 0;
+}
+
+#pond-menu-btn {
+  position: relative;
+  z-index: 10;
+  pointer-events: auto;
 }
 
 .header {
@@ -66,6 +121,7 @@ h1 {
   font-size: clamp(1.25rem, 4.5vw, 1.6rem);
   letter-spacing: -0.02em;
   white-space: nowrap;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
 }
 
 button {
@@ -92,7 +148,8 @@ button:focus-visible {
 .btn-primary {
   background: var(--accent);
   color: var(--accent-ink);
-  border: 1.5px solid transparent;
+  border: 1.5px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
 }
 
 .btn-primary:hover {
@@ -100,18 +157,19 @@ button:focus-visible {
 }
 
 .btn-secondary {
-  background: #1c3a2e;
+  background: var(--surface);
   color: var(--text);
-  border: 1.5px solid #4d7c68;
+  border: 1.5px solid var(--border);
+  backdrop-filter: blur(8px);
 }
 
 .btn-secondary:hover {
-  background: #254b3c;
+  background: rgba(18, 46, 39, 0.86);
 }
 
 .btn-secondary.is-active {
-  border-color: var(--accent);
-  color: #f6d38b;
+  border-color: var(--card-gold);
+  color: #f6e0b3;
 }
 
 .stats-bar {
@@ -120,7 +178,8 @@ button:focus-visible {
   border-radius: 12px;
   padding: 10px 14px;
   margin-bottom: 10px;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
 }
 
 .stats-live {
@@ -138,7 +197,7 @@ button:focus-visible {
   justify-content: space-between;
   margin-top: 8px;
   padding-top: 8px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
   font-size: 13px;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
@@ -151,9 +210,10 @@ button:focus-visible {
 
 .hint {
   font-size: 13px;
-  color: var(--muted);
+  color: var(--text);
   text-align: center;
   margin-bottom: 12px;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.75);
 }
 
 .board {
@@ -163,7 +223,7 @@ button:focus-visible {
 }
 
 .board.is-paused .card-inner {
-  opacity: 0.2;
+  opacity: 0.25;
 }
 
 .card {
@@ -202,13 +262,14 @@ button:focus-visible {
 .card-back {
   background: var(--card-back);
   border: 1.5px solid var(--card-gold);
-  box-shadow: inset 0 0 0 4px rgba(212, 166, 98, 0.22), 0 4px 10px rgba(0, 0, 0, 0.3);
-  color: #efd29c;
-  font-size: 20px;
+  box-shadow: inset 0 0 0 4px rgba(216, 194, 142, 0.2), 0 6px 14px rgba(0, 0, 0, 0.35);
+  color: #ebd7aa;
+  font-size: 22px;
+  backdrop-filter: blur(4px);
 }
 
 .card:not(.flipped):not(.matched):not(:disabled):hover .card-back {
-  border-color: #f3cc84;
+  border-color: #f5e2b5;
 }
 
 .card-front {
@@ -217,7 +278,7 @@ button:focus-visible {
   color: #1c1917;
   border: 1.5px solid #d8c8ae;
   font-size: clamp(26px, 6.5vw, 36px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
 }
 
 .card.matched .card-front {
@@ -236,7 +297,7 @@ button:focus-visible {
 }
 
 .card.revealed .card-front {
-  opacity: 0.78;
+  opacity: 0.82;
   border: 2px dashed #b45309;
 }
 
@@ -258,19 +319,20 @@ button:focus-visible {
 
 .modal {
   margin: auto;
-  background: var(--surface);
+  background: rgba(11, 31, 26, 0.9);
   color: var(--text);
-  border: 1.5px solid #4d7c68;
+  border: 1.5px solid var(--border);
   border-radius: 16px;
   padding: 24px;
   max-width: 360px;
   width: calc(100% - 32px);
   text-align: center;
+  backdrop-filter: blur(12px);
   box-shadow: 0 20px 44px rgba(0, 0, 0, 0.55);
 }
 
 .modal::backdrop {
-  background: rgba(4, 11, 8, 0.72);
+  background: rgba(4, 11, 8, 0.68);
 }
 
 .modal h2 {

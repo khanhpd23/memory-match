@@ -5,7 +5,7 @@ export const trangthaiTrochoi = {
   GAME_OVER: 'GAME_OVER',
 };
 
-export const danhsachCard = ['🍎', '🍌', '🍇', '🍊', '🍓', '🍉', '🍒', '🥝'];
+export const danhsachCard = ['🐟', '🪷', '🐸', '🐢', '🦋', '🌸', '🍃', '⛩️'];
 
 export const cauhinhmacdinh = {
   soluotMax: 20,

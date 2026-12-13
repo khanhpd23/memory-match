@@ -85,7 +85,7 @@ export function initBoard(cards) {
     nutThe.dataset.id = card.id;
     nutThe.innerHTML =
       '<span class="card-inner">' +
-      '<span class="card-face card-back" aria-hidden="true">✦</span>' +
+      '<span class="card-face card-back" aria-hidden="true">✿</span>' +
       `<span class="card-face card-front" aria-hidden="true">${card.value}</span>` +
       '</span>';
     khuvucchoigame.appendChild(nutThe);

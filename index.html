@@ -7,17 +7,25 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <iframe class="bg-frame" src="./background/dist/index.html" title="Nền hồ cá Koi" aria-hidden="true" tabindex="-1"></iframe>
   <div class="container">
     <header class="header">
       <h1>Lật Thẻ Trí Nhớ</h1>
-      <button id="mute-btn" class="btn-secondary" type="button" aria-pressed="false">
-        <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M2.5 6.2h2.6l3.4-2.8v9.2L5.1 9.8H2.5z" />
-          <path class="sound-wave" d="M11 5.5a3.5 3.5 0 0 1 0 5" />
-          <path class="sound-slash" d="M10.5 5.5l4 5m0-5l-4 5" hidden />
-        </svg>
-        <span id="mute-label">Âm thanh: Bật</span>
-      </button>
+      <div class="header-actions">
+        <button id="mute-btn" class="btn-secondary" type="button" aria-pressed="false">
+          <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2.5 6.2h2.6l3.4-2.8v9.2L5.1 9.8H2.5z" />
+            <path class="sound-wave" d="M11 5.5a3.5 3.5 0 0 1 0 5" />
+            <path class="sound-slash" d="M10.5 5.5l4 5m0-5l-4 5" hidden />
+          </svg>
+          <span id="mute-label">Âm thanh: Bật</span>
+        </button>
+        <button id="pond-menu-btn" class="btn-secondary btn-icon" type="button" aria-label="Tùy chỉnh hồ cá" aria-pressed="false" title="Tùy chỉnh hồ cá">
+          <svg viewBox="0 0 16 16" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <path d="M2.5 4h11M2.5 8h11M2.5 12h11" />
+          </svg>
+        </button>
+      </div>
     </header>
 
     <section class="stats-bar" aria-label="Thông số ván chơi">

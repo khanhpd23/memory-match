@@ -6,7 +6,16 @@ import {
   checkGameOver,
 } from './state.js';
 import { loadStats, recordGameResult } from './storage.js';
-import { getMuted, toggleMute, playSound } from './sound.js';
+import {
+  getMuted,
+  toggleMute,
+  playClickSound,
+  playFlipSound,
+  playMatchSound,
+  playMismatchSound,
+  playWinSound,
+  playLoseSound,
+} from './sound.js';
 import {
   initBoard,
   updateTimer,
@@ -24,6 +33,9 @@ const nuttamdung = document.querySelector('#pause-btn');
 const nutchoilai = document.querySelector('#play-again-btn');
 const nutxemkhuvucchoi = document.querySelector('#inspect-btn');
 const nutAmthanh = document.querySelector('#mute-btn');
+const nutMenuHoCa = document.querySelector('#pond-menu-btn');
+const khungNenHoCa = document.querySelector('.bg-frame');
+const khungChinh = document.querySelector('.container');
 
 const ARROW_OFFSETS = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 4, ArrowUp: -4 };
 
@@ -31,6 +43,36 @@ let trangthaiVanchoi = createGameState(danhsachCard);
 let stats = loadStats();
 let timerId = null;
 let mismatchTimeoutId = null;
+let dangTuyChinhHoCa = false;
+let diemTuongTacNenCuoi = { x: 0, y: 0, time: 0 };
+
+function tuongTacNen(x, y) {
+  khungNenHoCa?.contentWindow?.postMessage({ type: 'pond:ripple', x, y }, '*');
+}
+
+function tuongTacNenTaiPhanTu(phanTu) {
+  const khung = phanTu.getBoundingClientRect();
+  tuongTacNen(khung.left + khung.width / 2, khung.top + khung.height / 2);
+}
+
+function capNhatCheDoTuyChinhHoCa(dangMo, guiXuongIframe = true) {
+  dangTuyChinhHoCa = dangMo;
+  nutMenuHoCa.setAttribute('aria-pressed', String(dangMo));
+  nutMenuHoCa.classList.toggle('is-active', dangMo);
+  khungNenHoCa.classList.toggle('is-customizing', dangMo);
+  khungChinh.classList.toggle('is-pond-editing', dangMo);
+  if (guiXuongIframe) {
+    khungNenHoCa?.contentWindow?.postMessage({ type: 'pond:toggle-ui', open: dangMo }, '*');
+  }
+}
+
+function ganSuKienNut(nut, hanhDong) {
+  nut.addEventListener('click', () => {
+    playClickSound();
+    tuongTacNenTaiPhanTu(nut);
+    hanhDong();
+  });
+}
 
 function clearTimers() {
   clearInterval(timerId);
@@ -60,10 +102,10 @@ function handleGameOverCheck() {
   trangthaiVanchoi.isNewRecord = result.isNewRecord;
 
   if (trangthaiVanchoi.ketqua === 'WIN') {
-    playSound(880, 0.28);
+    playWinSound();
     announce(`Bạn đã thắng trong ${trangthaiVanchoi.moves} lượt.`);
   } else {
-    playSound(150, 0.32);
+    playLoseSound();
     announce('Ván chơi đã kết thúc.');
   }
 }
@@ -103,7 +145,7 @@ function handleFlipCard(cardId) {
 
   card.isFlipped = true;
   trangthaiVanchoi.flippedIds.push(cardId);
-  playSound(400, 0.08);
+  playFlipSound();
   announce(`Đã lật ${card.value}`);
 
   if (trangthaiVanchoi.flippedIds.length < 2) {
@@ -125,13 +167,13 @@ function handleFlipCard(cardId) {
     trangthaiVanchoi.flippedIds = [];
     trangthaiVanchoi.isLocked = false;
 
-    playSound(700, 0.15);
+    playMatchSound();
     announce(`Khớp cặp ${firstCard.value}`);
     finishTurn();
     return;
   }
 
-  playSound(200, 0.18);
+  playMismatchSound();
   triggerShake([firstId, secondId]);
   announce('Không khớp');
 
@@ -178,6 +220,7 @@ khuvucchoigame.addEventListener('click', (event) => {
   }
 
   const cardId = Number(Cardhienthi.dataset.id);
+  tuongTacNenTaiPhanTu(Cardhienthi);
   trangthaiVanchoi.focusedIndex = cardId;
   handleFlipCard(cardId);
 });
@@ -198,13 +241,49 @@ nutbatdau.addEventListener('click', () => {
   const isMidGame =
     trangthaiVanchoi.status === trangthaiTrochoi.PLAYING && trangthaiVanchoi.moves > 0;
   if (isMidGame && !window.confirm('Bắt đầu lại ván mới? Tiến trình hiện tại sẽ mất.')) return;
+  playClickSound();
+  tuongTacNenTaiPhanTu(nutbatdau);
   startNewGame();
 });
 
-nuttamdung.addEventListener('click', togglePause);
-nutchoilai.addEventListener('click', startNewGame);
-nutxemkhuvucchoi.addEventListener('click', closeModal);
-nutAmthanh.addEventListener('click', () => renderMute(toggleMute()));
+ganSuKienNut(nuttamdung, togglePause);
+ganSuKienNut(nutchoilai, startNewGame);
+ganSuKienNut(nutxemkhuvucchoi, closeModal);
+
+nutAmthanh.addEventListener('click', () => {
+  const muted = toggleMute();
+  renderMute(muted);
+  tuongTacNenTaiPhanTu(nutAmthanh);
+  if (!muted) playClickSound();
+});
+
+nutMenuHoCa.addEventListener('click', () => {
+  playClickSound();
+  const seMo = !dangTuyChinhHoCa;
+  if (seMo && trangthaiVanchoi.status === trangthaiTrochoi.PLAYING) {
+    togglePause();
+  }
+  capNhatCheDoTuyChinhHoCa(seMo);
+});
+
+window.addEventListener('message', (event) => {
+  if (event.source !== khungNenHoCa?.contentWindow) return;
+  if (event.data?.type === 'pond:ui-state') {
+    capNhatCheDoTuyChinhHoCa(Boolean(event.data.open), false);
+  }
+});
+
+document.addEventListener('pointermove', (event) => {
+  if (dangTuyChinhHoCa || event.target.closest('dialog')) return;
+  const now = performance.now();
+  const khoangCach = Math.hypot(
+    event.clientX - diemTuongTacNenCuoi.x,
+    event.clientY - diemTuongTacNenCuoi.y
+  );
+  if (now - diemTuongTacNenCuoi.time < 350 || khoangCach < 36) return;
+  diemTuongTacNenCuoi = { x: event.clientX, y: event.clientY, time: now };
+  tuongTacNen(event.clientX, event.clientY);
+});
 
 document.addEventListener('visibilitychange', () => {
   if (document.hidden && trangthaiVanchoi.status === trangthaiTrochoi.PLAYING) {
